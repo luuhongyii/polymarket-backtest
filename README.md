@@ -1,23 +1,62 @@
 # polymarket-backtest
 
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/tests-pytest-green)](tests)
+[![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+[![Polymarket](https://img.shields.io/badge/data-Polymarket%20public%20APIs-purple)](https://docs.polymarket.com/)
+
 [English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)
 
 Point-in-time backtesting framework for Polymarket strategy research.
 
-This repository is a clean Python extraction from a larger research workspace. It is not a trading bot and it does not require private keys. The focus is reproducible offline research:
+Build, replay, and audit prediction-market strategies using public Polymarket data, local parquet datasets, and a strategy API that avoids common lookahead mistakes.
 
-- point-in-time market calendars, so closed/resolved fields are not leaked into earlier simulation ticks
-- CLOB price-history ingestion for public Polymarket token prices
-- strategy interface that receives only as-of data
-- latency, slippage, fee, cash, and position-aware fill simulation
-- portfolio marking and resolution settlement
-- order-book replay utilities for binary complete-set strategies
+## What It Does
 
-## Why This Exists
+`polymarket-backtest` is a standalone Python toolkit for offline strategy research. It is not a live trading bot and it does not require private keys.
 
-Polymarket research code often mixes notebooks, API snapshots, account analysis, and paper-trading services. That is useful internally but hard to reuse. This package keeps the reusable backtesting layer separate from execution systems and private research artifacts.
+Use it to:
 
-The scope is deliberately narrow: a standalone Python backtest library that can run from public market data and local parquet files.
+- download public Polymarket market metadata and CLOB price history
+- replay strategies with only as-of-visible data
+- simulate fills with latency, slippage, fees, cash, and position constraints
+- mark portfolios to market and settle resolved binary outcomes
+- replay order-book snapshots for complete-set strategy research
+- write reproducible local datasets before running experiments
+
+## Why It Matters
+
+Prediction-market research is easy to get wrong. API snapshots often contain fields that were not known at the historical decision time, and naive same-bar execution can quietly overstate returns.
+
+This project focuses on the boring but important layer: clean datasets, point-in-time context, conservative fills, and testable strategy interfaces.
+
+## Feature Overview
+
+| Area | Included |
+| --- | --- |
+| Data ingestion | Gamma metadata, CLOB price history, Data API trades |
+| Point-in-time safety | lifecycle event calendar, as-of context, lookahead audits |
+| Backtesting | discrete simulation clock, strategy hooks, portfolio ledger |
+| Fill modeling | latency bars, slippage, fees, cash caps, no-short default |
+| Analytics | equity curve, fills, PnL, return, max drawdown summary |
+| Order-book research | binary Up/Down merge, complete-set scans, replay metrics |
+| Packaging | CLI, examples, pytest suite, MIT license |
+
+## Project Structure
+
+```text
+polymarket-backtest/
+├── src/polymarket_backtest/
+│   ├── backtest/       # engine, portfolio, fills, order-book replay
+│   ├── data/           # market calendar, PIT helpers, parquet store
+│   ├── clients/        # public Polymarket API clients
+│   ├── strategy/       # strategy interface and examples
+│   ├── audit/          # lookahead and paper-gate helpers
+│   └── examples/       # synthetic local datasets
+├── examples/           # runnable scripts
+├── tests/              # unit tests
+└── README.md
+```
 
 ## Install
 
@@ -33,7 +72,7 @@ Run the smoke example:
 pm-backtest example
 ```
 
-## Quickstart
+## Quick Start
 
 ```python
 from polymarket_backtest.backtest import BacktestEngine, FillModel
@@ -53,9 +92,23 @@ result = engine.run(HoldToResolutionExample(entry_threshold=0.45, size=10.0))
 print(result.summary())
 ```
 
+Example output:
+
+```json
+{
+  "fills": 1,
+  "final_equity": 104.0,
+  "initial_equity": 99.8,
+  "max_drawdown": 0.0,
+  "pnl": 4.2,
+  "return_pct": 4.21,
+  "ticks": 4
+}
+```
+
 ## Download Public Market Data
 
-Polymarket's public market data APIs expose market metadata through Gamma and price/order-book data through CLOB. For example:
+Polymarket's public APIs expose market metadata through Gamma and price/order-book data through CLOB.
 
 ```bash
 pm-backtest download-market btc-updown-15m-1770000000 --data-dir data/btc-demo
@@ -96,9 +149,18 @@ class MyStrategy(Strategy):
 
 The engine applies latency and fill assumptions after the strategy decision. By default, buy orders are capped by cash and sell orders are capped by current position.
 
+## Data Sources
+
+| Source | Purpose | Auth |
+| --- | --- | --- |
+| Gamma API | market metadata, slugs, outcomes, lifecycle fields | public |
+| CLOB API | price history, order books, spreads, midpoint data | public for research endpoints |
+| Data API | public trades and account-level public activity | public |
+| Local files | CSV/parquet datasets for reproducible experiments | local |
+
 ## Correctness Principles
 
-- Never use raw Gamma `closed` or `outcomePrices` fields inside a simulation loop.
+- Do not use raw Gamma `closed` or `outcomePrices` fields inside a simulation loop.
 - Convert metadata snapshots into lifecycle events first.
 - At tick `t`, strategies should only read observations with event time `<= t`.
 - Model fill latency explicitly; same-bar fills are a common source of lookahead.
@@ -111,5 +173,24 @@ The engine applies latency and fill assumptions after the strategy decision. By 
 - multi-market portfolio constraints
 - settlement adapters for on-chain resolution data
 - benchmark datasets for reproducible examples
+- dashboard-ready report exports
+
+## Contributing
+
+Issues and pull requests are welcome. Good first contributions include:
+
+- new strategy examples
+- additional performance metrics
+- cleaner public dataset loaders
+- order-book replay tests
+- documentation fixes in any supported language
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+## Star The Repo
+
+If this helps your Polymarket research, consider starring the repository so other researchers can find it.
 
 Not financial advice. This software is for research and education.
