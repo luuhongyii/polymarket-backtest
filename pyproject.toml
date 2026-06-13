@@ -34,8 +34,8 @@ dependencies = [
 dev = ["pytest>=8.0", "ruff>=0.5"]
 
 [project.urls]
-Homepage = "https://github.com/your-org/polymarket-backtest"
-Issues = "https://github.com/your-org/polymarket-backtest/issues"
+Homepage = "https://github.com/luuhongyii/polymarket-backtest"
+Issues = "https://github.com/luuhongyii/polymarket-backtest/issues"
 
 [project.scripts]
 polymarket-backtest = "polymarket_backtest.cli:main"

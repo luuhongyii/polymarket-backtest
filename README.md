@@ -1,5 +1,7 @@
 # polymarket-backtest
 
+[English](README.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Español](README.es.md)
+
 Point-in-time backtesting framework for Polymarket strategy research.
 
 This repository is a clean Python extraction from a larger research workspace. It is not a trading bot and it does not require private keys. The focus is reproducible offline research:
@@ -20,7 +22,7 @@ The scope is deliberately narrow: a standalone Python backtest library that can 
 ## Install
 
 ```bash
-git clone https://github.com/your-org/polymarket-backtest.git
+git clone https://github.com/luuhongyii/polymarket-backtest.git
 cd polymarket-backtest
 python -m pip install -e ".[dev]"
 ```
