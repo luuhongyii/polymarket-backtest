@@ -28,7 +28,7 @@ Use it to:
 
 Prediction-market research is easy to get wrong. API snapshots often contain fields that were not known at the historical decision time, and naive same-bar execution can quietly overstate returns.
 
-This project focuses on the boring but important layer: clean datasets, point-in-time context, conservative fills, and testable strategy interfaces.
+This project focuses on the mundane but important layer: clean datasets, point-in-time context, conservative fills, and testable strategy interfaces.
 
 ## Feature Overview
 
